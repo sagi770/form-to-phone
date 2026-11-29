@@ -1,0 +1,492 @@
+/*
+  The form's screens and controls. CSS is global, so every class is named after the part it belongs to.
+  Values come from tokens.css; directions are logical (inline-start, block-end), never left or right.
+*/
+
+/* Welcome page */
+
+.eyebrow {
+  margin-block-end: var(--space-2xs);
+  color: var(--color-brand);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+}
+
+.welcome h1 {
+  margin-block-end: var(--space-2xs);
+  padding-block-end: var(--space-xs);
+  border-block-end: 0.3rem solid var(--color-accent);
+}
+
+.welcome-source {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+.bring-list li {
+  margin-block-end: var(--space-3xs);
+}
+
+.resume-panel {
+  margin-block: var(--space-m);
+  padding: var(--space-s);
+  border-radius: var(--radius-m);
+  background: var(--color-brand-tint);
+}
+
+.resume-status {
+  font-weight: var(--font-weight-strong);
+}
+
+.button-stack {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.welcome-start {
+  display: grid;
+  gap: var(--space-s);
+  margin-block-start: var(--space-m);
+}
+
+.welcome-start p {
+  margin: 0;
+}
+
+.estimate {
+  font-weight: var(--font-weight-strong);
+}
+
+.disclaimer {
+  margin-block-start: var(--space-l);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+/* The list of forms */
+
+.form-list {
+  display: grid;
+  gap: var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.form-card {
+  display: grid;
+  gap: var(--space-3xs);
+  padding: var(--space-s);
+  border: var(--border-control) solid var(--color-brand);
+  border-radius: var(--radius-m);
+  text-decoration: none;
+}
+
+.form-card-title {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-strong);
+}
+
+.form-card-owner {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+/* Frame: title, place, progress, save line */
+
+.shell-header {
+  padding-block-start: var(--space-s);
+}
+
+.shell-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.shell-title,
+.shell-place {
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+.shell-title {
+  font-weight: var(--font-weight-strong);
+}
+
+.shell-place {
+  flex: none;
+  color: var(--color-ink-muted);
+}
+
+.progress {
+  block-size: var(--size-progress);
+  margin-block: var(--space-xs) var(--space-2xs);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+}
+
+.progress-fill {
+  block-size: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+  transition: inline-size var(--duration-progress) var(--easing);
+}
+
+.save-line {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+.save-line--warning {
+  padding: var(--space-2xs) var(--space-xs);
+  border: var(--border-thin) solid var(--color-warn-line);
+  border-radius: var(--radius-s);
+  background: var(--color-warn-surface);
+  color: var(--color-warn-ink);
+}
+
+.shell-main {
+  padding-block: var(--space-l) var(--space-m);
+}
+
+.screen-nav {
+  display: flex;
+  gap: var(--space-s);
+  margin-block-start: var(--space-l);
+  padding-block-start: var(--space-m);
+  border-block-start: var(--border-thin) solid var(--color-line);
+}
+
+.screen-nav .primary {
+  flex: 1;
+}
+
+.nav-hint {
+  margin-block: var(--space-xs) 0;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+/* Fields */
+
+.fields {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.field-hint {
+  margin: calc(-1 * var(--space-3xs)) 0 var(--space-2xs);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+.optional {
+  color: var(--color-ink-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+/* Numbers and addresses are typed left to right, but sit at the start edge like the Hebrew fields. */
+.ltr-input {
+  text-align: end;
+}
+
+.field--error input:where(:not([type='checkbox'], [type='radio'])),
+.field--error textarea {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  margin: var(--space-2xs) 0 0;
+  color: var(--color-error);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+}
+
+/* Choices: every option is a full-width row to tap */
+
+.options {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.option {
+  border: var(--border-control) solid var(--color-field-border);
+  border-radius: var(--radius-m);
+}
+
+.option--chosen {
+  border-color: var(--color-brand);
+  background: var(--color-brand-tint);
+}
+
+.option label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  min-block-size: var(--size-tap);
+  margin: 0;
+  padding: var(--space-xs);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  cursor: pointer;
+}
+
+.option--chosen label {
+  font-weight: var(--font-weight-strong);
+}
+
+.option input {
+  margin-block-start: 0.15em;
+}
+
+.option-detail {
+  padding: 0 var(--space-xs) var(--space-xs);
+  padding-inline-start: calc(var(--space-xs) + var(--size-check) + var(--space-xs));
+  font-size: var(--font-size-small);
+}
+
+.option-detail p {
+  margin-block-end: var(--space-2xs);
+}
+
+.option-detail p:last-child {
+  margin-block-end: 0;
+}
+
+/* Notes: the form's own instructions */
+
+.note {
+  margin-block: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border-inline-start: 0.3rem solid var(--color-info-line);
+  border-radius: var(--radius-s);
+  background: var(--color-info-surface);
+  font-size: var(--font-size-small);
+}
+
+.fields > .note {
+  margin-block: 0;
+}
+
+.note--warning {
+  border-inline-start-color: var(--color-warn-line);
+  background: var(--color-warn-surface);
+  color: var(--color-warn-ink);
+}
+
+.note p:last-child,
+.note ul:last-child {
+  margin-block-end: 0;
+}
+
+.note-title {
+  margin-block-end: var(--space-3xs);
+  font-weight: var(--font-weight-strong);
+}
+
+.problem-list {
+  padding-inline-start: var(--space-m);
+}
+
+.problem-list li {
+  margin-block-end: var(--space-3xs);
+}
+
+/* Attached documents */
+
+.files {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.file-list {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-list li {
+  display: grid;
+  grid-template-columns: var(--size-thumb) 1fr auto;
+  grid-template-areas: 'thumb name remove' 'thumb size remove';
+  align-items: center;
+  column-gap: var(--space-xs);
+  padding: var(--space-2xs);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+
+.file-thumb,
+.file-icon {
+  grid-area: thumb;
+  inline-size: var(--size-thumb);
+  block-size: var(--size-thumb);
+  border-radius: var(--radius-s);
+}
+
+.file-thumb {
+  object-fit: cover;
+}
+
+.file-icon {
+  display: grid;
+  place-items: center;
+  background: var(--color-brand-tint);
+  color: var(--color-brand);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-strong);
+}
+
+.file-name {
+  grid-area: name;
+  overflow: hidden;
+  font-size: var(--font-size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-size {
+  grid-area: size;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+.file-list button {
+  grid-area: remove;
+}
+
+/* Signature */
+
+.signature-pad {
+  display: block;
+  inline-size: 100%;
+  border: var(--border-control) dashed var(--color-field-border);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  touch-action: none; /* a finger draws here instead of scrolling the page */
+}
+
+.signature-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+/* Review */
+
+.review-section {
+  margin-block-start: var(--space-m);
+  border-block-start: var(--border-thin) solid var(--color-line);
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.review-head h2 {
+  margin-block: var(--space-xs);
+}
+
+.review-list {
+  margin: 0;
+}
+
+.review-row {
+  padding-block: var(--space-2xs);
+}
+
+.review-row dt {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+.review-row dd {
+  margin: 0;
+  font-weight: var(--font-weight-strong);
+  text-align: start;
+}
+
+.review-row--missing dd {
+  color: var(--color-error);
+}
+
+/* Finish */
+
+.file-card {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-s);
+  border: var(--border-control) solid var(--color-brand);
+  border-radius: var(--radius-m);
+  background: var(--color-brand-tint);
+}
+
+.file-card p {
+  margin: 0;
+}
+
+.file-card-name {
+  font-weight: var(--font-weight-strong);
+}
+
+.file-card-meta {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+.send-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-xs);
+}
+
+.send-row p {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.send-row button {
+  flex: none;
+}
+
+.send-address {
+  display: inline-block;
+  font-weight: var(--font-weight-strong);
+}
+
+.message {
+  margin-block-start: var(--space-m);
+  padding: var(--space-2xs) var(--space-s);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+
+.message summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-tap);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.message-body {
+  white-space: pre-line;
+}
+
+.after-send {
+  margin-block-start: var(--space-l);
+  padding-block-start: var(--space-m);
+  border-block-start: var(--border-thin) solid var(--color-line);
+}

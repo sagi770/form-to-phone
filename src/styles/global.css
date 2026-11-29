@@ -1,0 +1,286 @@
+/*
+  Base element styles and the page frame. Values come from tokens.css only.
+  Plain elements are styled here so screens get large, high-contrast controls without extra classes:
+  every <button> is at least var(--size-tap) tall, `.button` gives a link the same look, `.primary`
+  marks the main action, `.quiet` and `.link` are the small ones, and `.visually-hidden` hides content
+  from sight but not from screen readers.
+*/
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-family);
+  font-size: 100%;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-heading);
+  text-wrap: balance;
+}
+
+h1 {
+  margin-block-end: var(--space-m);
+  font-size: var(--font-size-h1);
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  margin-block: var(--space-l) var(--space-xs);
+  font-size: var(--font-size-h2);
+}
+
+p {
+  margin: 0 0 var(--space-s);
+  text-wrap: pretty;
+}
+
+ul {
+  margin: 0 0 var(--space-s);
+  padding-inline-start: var(--space-m);
+}
+
+a {
+  color: var(--color-brand);
+  text-decoration-thickness: var(--border-thin);
+  text-underline-offset: 0.2em;
+}
+
+img {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:focus-visible {
+  outline: var(--focus-ring) solid var(--color-focus);
+  outline-offset: var(--focus-ring);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Buttons, and links that look like them */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-block-size: var(--size-tap);
+  padding-block: var(--space-2xs);
+  padding-inline: var(--space-m);
+  border: var(--border-control) solid var(--color-brand);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font: inherit;
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-heading);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-quick) var(--easing), color var(--duration-quick) var(--easing);
+}
+
+button.primary,
+.button.primary {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+button.quiet {
+  min-block-size: var(--size-tap);
+  padding-inline: var(--space-xs);
+  border-color: transparent;
+  font-size: var(--font-size-small);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+button.link {
+  display: inline;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+button.danger {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+@media (hover: hover) {
+  button:hover,
+  .button:hover {
+    background: var(--color-brand-tint);
+  }
+
+  button.primary:hover,
+  .button.primary:hover {
+    border-color: var(--color-brand-strong);
+    background: var(--color-brand-strong);
+  }
+
+  button.link:hover {
+    background: none;
+  }
+}
+
+button:active,
+.button:active {
+  background: var(--color-brand-tint);
+}
+
+button.primary:active,
+.button.primary:active {
+  border-color: var(--color-brand-strong);
+  background: var(--color-brand-strong);
+}
+
+button:disabled,
+button:disabled:hover {
+  border-color: var(--color-disabled-surface);
+  background: var(--color-disabled-surface);
+  color: var(--color-disabled-ink);
+  cursor: not-allowed;
+}
+
+button.quiet:disabled,
+button.quiet:disabled:hover {
+  border-color: transparent;
+  background: none;
+  text-decoration: none;
+}
+
+/* Form controls */
+
+label,
+.field-label {
+  display: block;
+  margin: 0 0 var(--space-2xs);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-heading);
+}
+
+input:where(:not([type='checkbox'], [type='radio'], [type='file'])),
+textarea,
+select {
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--size-tap);
+  padding: var(--space-xs);
+  border: var(--border-control) solid var(--color-field-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  line-height: var(--line-height-body);
+}
+
+input:where(:not([type='checkbox'], [type='radio'])):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--color-brand);
+  outline-offset: 0;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  flex: none;
+  inline-size: var(--size-check);
+  block-size: var(--size-check);
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+
+/* The content column: full width with gutters on phones, a sheet on a tinted page from 640 px */
+
+.shell,
+.welcome {
+  inline-size: 100%;
+  max-inline-size: calc(var(--measure) + 2 * var(--space-s));
+  margin-inline: auto;
+  padding-inline: var(--space-s);
+  padding-block-end: calc(var(--space-l) + env(safe-area-inset-bottom));
+}
+
+.welcome {
+  padding-block-start: var(--space-l);
+}
+
+@media (min-width: 640px) {
+  html {
+    background: var(--color-page);
+  }
+
+  h1 {
+    font-size: var(--font-size-h1-wide);
+  }
+
+  .shell,
+  .welcome {
+    max-inline-size: calc(var(--measure) + 2 * var(--space-xl));
+    margin-block: var(--space-l);
+    padding-inline: var(--space-xl);
+    padding-block-end: var(--space-l);
+    border: var(--border-thin) solid var(--color-line);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+  }
+}
+
+/* The builder's credit: the last row of every page, a plain link, never a button. */
+
+.credit {
+  margin: var(--space-l) 0 0;
+  padding-block-start: var(--space-2xs);
+  border-block-start: var(--border-thin) solid var(--color-line);
+}
+
+.credit a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--size-tap);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-heading);
+  text-align: center;
+}
