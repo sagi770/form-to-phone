@@ -22,7 +22,7 @@ A conversion by LibreOffice can break lines differently from Word. Look at the r
 
 ## 2. The commands
 
-Run from the project's folder. `<skill>` is this skill's folder.
+Run from the project's folder. `<skill>` is this skill's folder. On Windows `python3` is usually missing or a Store stub that only prints an advertisement: start the same commands with `py -3`.
 
 ```bash
 mkdir -p docs/source/<id>

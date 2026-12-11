@@ -38,6 +38,12 @@ def without_forms(registry: str, forms) -> str:
     return '\n'.join(line for line in kept if not (line.strip().startswith('{') and any(re.search(rf'\b{re.escape(name)}\b', line) for name in names)))
 
 
+def ts_string(text: str) -> str:
+    """The text as a TypeScript string in single quotes, the way site.ts is written. Hebrew names often hold a
+    quote mark or an apostrophe (מתנ"ס, ג'ון): the first must stay what it is, the second must be escaped."""
+    return "'" + text.replace('\\', '\\\\').replace("'", "\\'") + "'"
+
+
 def option(name):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
 
@@ -76,7 +82,7 @@ def main():
     registry.write_text(without_forms(registry.read_text(encoding='utf-8'), forms), encoding='utf-8')
 
     site = target / 'src' / 'site.ts'
-    site.write_text(re.sub(r"name: '[^']*'", f"name: {json.dumps(name, ensure_ascii=False)}".replace('"', "'"), site.read_text(encoding='utf-8'), count=1), encoding='utf-8')
+    site.write_text(re.sub(r"name: '(?:[^'\\]|\\.)*'", lambda _: f'name: {ts_string(name)}', site.read_text(encoding='utf-8'), count=1), encoding='utf-8')
 
     for manifest in ('package.json', 'package-lock.json'):
         path = target / manifest
@@ -114,4 +120,11 @@ def main():
 
 
 if __name__ == '__main__':
+    # On Windows, output that is captured or piped is written in the machine's code page, not UTF-8: a Hebrew
+    # name comes out garbled, and on a machine with no Hebrew code page the script stops when it prints it.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8')
+        except AttributeError:
+            pass
     main()

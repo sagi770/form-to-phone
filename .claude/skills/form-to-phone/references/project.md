@@ -41,7 +41,8 @@ src/
   styles/            tokens.css (change the colours here to brand a project), global.css, app.css
   site.ts            the project's name and the credit line
 public/
-  fonts/             Assistant (OFL), embedded in the PDFs
+  fonts/             Assistant (OFL), embedded in the PDFs; the license texts of both fonts (the screens' font,
+                     IBM Plex Sans Hebrew, comes from the @fontsource package)
   forms/<id>/form.pdf  the originals that answers are written on
 e2e/
   helpers.ts         fillStep and fillForm: answer any form from a set of values
