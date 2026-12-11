@@ -55,4 +55,11 @@ def main():
 
 
 if __name__ == '__main__':
+    # On Windows, output that is captured or piped is written in the machine's code page, not UTF-8: a Hebrew
+    # file name comes out garbled, and on a machine with no Hebrew code page the script stops when it prints it.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8')
+        except AttributeError:
+            pass
     main()

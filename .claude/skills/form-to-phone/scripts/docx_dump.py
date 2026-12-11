@@ -116,7 +116,7 @@ def main() -> None:
     with zipfile.ZipFile(path) as package:
         names = package.namelist()
         if 'word/document.xml' not in names:
-            sys.exit('%s has no word/document.xml: is it a Word document? (For Excel use xlsx_dump.py.)' % path)
+            sys.exit('%s has no word/document.xml: is it a Word document?' % path)
         properties(package, names)
         root = ET.fromstring(package.read('word/document.xml'))
         body = root.find(W + 'body')
@@ -147,4 +147,11 @@ def main() -> None:
 
 
 if __name__ == '__main__':
+    # On Windows, output that is captured or piped is written in the machine's code page, not UTF-8: Hebrew
+    # comes out garbled, and on a machine with no Hebrew code page the script stops at the first letter.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8')
+        except AttributeError:
+            pass
     main()

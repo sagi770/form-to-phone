@@ -235,8 +235,11 @@ def main():
 
 
 if __name__ == '__main__':
-    try:
-        sys.stdout.reconfigure(encoding='utf-8')  # a Windows console is not UTF-8 by default
-    except AttributeError:
-        pass
+    # On Windows, output that is captured or piped is written in the machine's code page, not UTF-8: Hebrew
+    # comes out garbled, and on a machine with no Hebrew code page the script stops at the first letter.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8')
+        except AttributeError:
+            pass
     main()
