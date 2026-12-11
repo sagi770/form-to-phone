@@ -65,6 +65,8 @@ python3 -I <skill>/scripts/pdf_compare.py public/forms/<id>/form.pdf samples/<id
 python3 -I <skill>/scripts/pdf_compare.py public/forms/<id>/form.pdf samples/<id>.pdf /tmp/zoom.png --dpi 160 --crop 200,120,560,460
 ```
 
+`/tmp` stands for any folder outside the project: these pictures are for looking at, not for the repository.
+
 Open the picture. The output is on the left, the original on the right. Go blank by blank:
 
 - the answer is on its own blank, not its neighbour's;

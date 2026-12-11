@@ -107,7 +107,7 @@ A one-page form with a dozen blanks and a few attachments: under an hour from th
 | `references/ship.md` | Phase 6: README, screenshots, Vercel, moving to its own repository, the hand-off prompt, the final message |
 | `references/project.md` | When you need the map of the project, or have to fetch the template |
 
-Scripts are run from the project's folder with the skill's path in front (`python3 -I <skill>/scripts/…`); each prints its usage when run with no arguments.
+Scripts are run from the project's folder with the skill's path in front (`python3 -I <skill>/scripts/…`); each prints its usage when run with no arguments. On Windows there is usually no `python3`: the same commands start with `py -3` (or `python`), and `/tmp` in the examples is any folder outside the project.
 
 | Script | What it does |
 |---|---|
