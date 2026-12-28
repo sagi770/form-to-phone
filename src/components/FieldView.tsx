@@ -98,10 +98,12 @@ function Files({ field, attachments }: { field: FilesField; attachments: Attachm
   const full = field.maxFiles !== undefined && files.length >= field.maxFiles
 
   const onPicked = async (list: FileList | null) => {
-    const picked = [...(list ?? [])].slice(0, field.maxFiles === undefined ? undefined : field.maxFiles - files.length)
+    const picked = [...(list ?? [])]
     if (picked.length === 0) return
+    const room = field.maxFiles === undefined ? picked.length : field.maxFiles - files.length
+    const leftOut = picked.slice(room).map(file => `אפשר לצרף כאן עד ${field.maxFiles} קבצים. "${file.name}" לא צורף.`)
     setBusy(true)
-    setRefused(await attachments.add(field.id, picked))
+    setRefused([...await attachments.add(field.id, picked.slice(0, room)), ...leftOut])
     setBusy(false)
     if (input.current) input.current.value = '' // so that the same file can be chosen again after removing it
   }
@@ -136,7 +138,7 @@ function Files({ field, attachments }: { field: FilesField; attachments: Attachm
           {busy ? 'מצרף…' : files.length === 0 ? 'צירוף צילום או קובץ' : 'צירוף קובץ נוסף'}
         </button>
       )}
-      {refused.map(message => <p key={message} className="field-error" role="alert">{message}</p>)}
+      {refused.map((message, index) => <p key={index} className="field-error" role="alert">{message}</p>)}
     </div>
   )
 }

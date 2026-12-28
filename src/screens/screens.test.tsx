@@ -127,6 +127,54 @@ describe('a box to tick and a heading that is the question', () => {
   })
 })
 
+describe('more files than a question takes', () => {
+  const photo = (name: string) => new File(['photo'], name, { type: 'image/jpeg' })
+  const leftOut = (name: string) => `אפשר לצרף כאן עד 2 קבצים. "${name}" לא צורף.`
+  const lines = () => screen.queryAllByRole('alert').map(line => line.textContent)
+  const setup = (handle: Partial<AttachmentsHandle> = {}) => {
+    const add = vi.fn(handle.add ?? (async () => []))
+    render(<StepScreen form={form} attachments={{ ...noAttachments, ...handle, add }} setValue={vi.fn()} goBack={vi.fn()} goNext={vi.fn()} step={step('approval')} values={{}} />)
+    const pick = (...files: File[]) => userEvent.setup().upload(screen.getByLabelText('צילום תעודת סטודנט'), files)
+    return { add, pick }
+  }
+
+  it('attaches the files that fit and names every other one, for the last choice only', async () => {
+    const { add, pick } = setup()
+    const pages = [photo('page-1.jpg'), photo('page-2.jpg'), photo('page-3.jpg')]
+    await pick(...pages)
+    expect(add).toHaveBeenLastCalledWith('studentCard', pages.slice(0, 2))
+    expect(lines()).toEqual([leftOut('page-3.jpg')])
+
+    await pick(...Array.from({ length: 4 }, () => photo('image.jpg')))
+    expect(lines()).toEqual([leftOut('image.jpg'), leftOut('image.jpg')])
+
+    await pick(...pages)
+    expect(lines()).toEqual([leftOut('page-3.jpg')])
+
+    await pick(pages[0])
+    expect(lines()).toEqual([])
+  })
+
+  it('counts the files that are already attached', async () => {
+    const attached = { id: 'a', formId: form.id, fieldId: 'studentCard', name: 'page-1.pdf', mime: 'application/pdf', bytes: new Uint8Array(1), addedAt: '' } as const
+    const { add, pick } = setup({ attachments: [attached] })
+    const pages = [photo('page-2.jpg'), photo('page-3.jpg')]
+    await pick(...pages)
+    expect(add).toHaveBeenLastCalledWith('studentCard', pages.slice(0, 1))
+    expect(lines()).toEqual([leftOut('page-3.jpg')])
+  })
+
+  it('takes no other file in place of one that cannot be read, and tells about both', async () => {
+    const unreadable = 'לא הצלחנו לקרוא את התמונה "page-1.jpg".'
+    const { add, pick } = setup({ add: async () => [unreadable] })
+    const pages = [photo('page-1.jpg'), photo('page-2.jpg'), photo('page-3.jpg')]
+    await pick(...pages)
+    expect(add).toHaveBeenCalledTimes(1)
+    expect(add).toHaveBeenLastCalledWith('studentCard', pages.slice(0, 2))
+    expect(lines()).toEqual([unreadable, leftOut('page-3.jpg')])
+  })
+})
+
 describe('ReviewScreen', () => {
   it('lets a complete form be produced, and reminds of documents that were not attached', () => {
     render(<ReviewScreen form={form} values={sample} attachments={[]} goTo={vi.fn()} onProduce={vi.fn()} />)
