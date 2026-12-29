@@ -38,7 +38,7 @@ export default function ReviewScreen({ form, values, attachments, goTo, onProduc
       )}
 
       {form.steps.map(step => {
-        const fields = visibleFields(step, values).filter(isAnswerField)
+        const fields = visibleFields(step, form, values).filter(isAnswerField)
         if (fields.length === 0) return null
         return (
           <section key={step.id} className="review-section">

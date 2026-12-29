@@ -31,14 +31,27 @@ export function isAnswerField(field: Field): field is AnswerField {
   return field.kind !== 'note'
 }
 
-export function visibleFields(step: Step, values: Values): Field[] {
-  return step.fields.filter(field => holds(field.showWhen, values))
+/**
+ * The answers that count: an answer counts only while its question is shown. The draft keeps the old answer of a
+ * hidden question, and that one is left out here. Without it another question may hide, so this looks again until
+ * nothing more is left out. Every round has fewer answers, so it ends even when two questions wait for each other.
+ */
+export function countedAnswers(form: FormDefinition, values: Values): Values {
+  const hidden = new Set(allAnswerFields(form).filter(field => !holds(field.showWhen, values)).map(field => field.id))
+  const kept = Object.entries(values).filter(([id]) => !hidden.has(id))
+  return kept.length === Object.keys(values).length ? values : countedAnswers(form, Object.fromEntries(kept))
+}
+
+/** What is shown on a step. It takes the whole form, because a condition can lean on a question of another step. */
+export function visibleFields(step: Step, form: FormDefinition, values: Values): Field[] {
+  const counted = countedAnswers(form, values)
+  return step.fields.filter(field => holds(field.showWhen, counted))
 }
 
 /** Every question that applies to these answers, in the form's order, with the step it is on. */
 export function visibleAnswerFields(form: FormDefinition, values: Values): { step: Step; field: AnswerField }[] {
   return form.steps.flatMap(step =>
-    visibleFields(step, values).filter(isAnswerField).map(field => ({ step, field })))
+    visibleFields(step, form, values).filter(isAnswerField).map(field => ({ step, field })))
 }
 
 export function allAnswerFields(form: FormDefinition): AnswerField[] {

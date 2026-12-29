@@ -34,7 +34,7 @@ export default function StepScreen({ form, step, values, attachments, setValue, 
       <h1>{step.title}</h1>
       {step.intro?.map(text => <p key={text}>{text}</p>)}
       <div className="fields">
-        {visibleFields(step, values).map(field => field.kind === 'note'
+        {visibleFields(step, form, values).map(field => field.kind === 'note'
           ? <Note key={field.id} note={field} />
           : (
             <FieldView

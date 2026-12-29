@@ -113,6 +113,8 @@ showWhen: { any: [{ field: 'illness', is: 'yes' }, { field: 'medicine', is: 'yes
 
 A hidden field is not asked, not required, not written on the document, and a document attached to it is left out of the output. So turn every "in this case" of the paper into a condition: a person then sees only the documents their case needs.
 
+The old answer of a hidden field doesn't count, neither in another condition nor in `{fieldId}`. It is kept, and counts again when the field is shown again.
+
 Text that depends on an earlier answer (a reference number per company) is two notes with opposite conditions.
 
 ## 5. Deciding the steps

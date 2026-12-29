@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { AttachmentsHandle } from '../engine/useAttachments'
+import { chain, chainSample } from '../forms/example/chain'
 import { example as form } from '../forms/example/definition'
 import { exampleSample as sample } from '../forms/example/sample'
 import ReviewScreen from './ReviewScreen'
@@ -172,6 +173,31 @@ describe('more files than a question takes', () => {
     expect(add).toHaveBeenCalledTimes(1)
     expect(add).toHaveBeenLastCalledWith('studentCard', pages.slice(0, 2))
     expect(lines()).toEqual([unreadable, leftOut('page-3.jpg')])
+  })
+})
+
+describe('a question whose own question is hidden', () => {
+  const props = { form: chain, step: chain.steps[1], attachments: noAttachments, setValue: vi.fn(), goNext: vi.fn(), goBack: vi.fn() }
+  const changed = { ...chainSample, employed: 'no' }
+
+  it('leaves its step, and is back with its old answer when the first answer is changed back', () => {
+    const { rerender } = render(<StepScreen {...props} values={chainSample} />)
+    expect(screen.getByLabelText('באיזו מדינה?')).toHaveValue('צרפת')
+    rerender(<StepScreen {...props} values={changed} />)
+    expect(screen.queryByLabelText('באיזו מדינה?')).not.toBeInTheDocument()
+    rerender(<StepScreen {...props} values={{ ...changed, employed: 'yes' }} />)
+    expect(screen.getByLabelText('באיזו מדינה?')).toHaveValue('צרפת')
+  })
+
+  it('is not on the review page, and does not hold the document back when it was left empty', () => {
+    const review = { form: chain, attachments: [], goTo: vi.fn(), onProduce: vi.fn() }
+    const { rerender } = render(<ReviewScreen {...review} values={{ ...chainSample, country: '' }} />)
+    expect(screen.getByRole('button', { name: 'הפקת הטופס' })).toBeDisabled()
+    rerender(<ReviewScreen {...review} values={{ ...changed, country: '' }} />)
+    expect(screen.queryByText('באיזו מדינה?')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'הפקת הטופס' })).toBeEnabled()
+    rerender(<ReviewScreen {...review} values={changed} />)
+    expect(screen.queryByText('צרפת')).not.toBeInTheDocument()
   })
 })
 

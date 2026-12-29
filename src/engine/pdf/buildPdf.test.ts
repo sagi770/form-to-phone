@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { PDFDocument } from 'pdf-lib'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { chain, chainSample } from '../../forms/example/chain'
 import { example } from '../../forms/example/definition'
 import { exampleSample } from '../../forms/example/sample'
 import type { Attachment, FormDefinition, Values } from '../types'
@@ -95,6 +96,32 @@ describe('buildPdf', () => {
     // The document was attached while "a" was chosen; then the answer changed to "b".
     const result = await build({ ...answers, kind: 'b' }, [file('proof', 'application/pdf', onePage)])
     expect(result.pages).toBe(1)
+  })
+
+  it('writes nothing that follows from the old answer of a hidden question, on the original or in a summary', async () => {
+    const onPaper: FormDefinition = {
+      ...chain,
+      output: {
+        ...chain.output,
+        template: {
+          src: '/forms/chain/form.pdf',
+          placements: [
+            { kind: 'mark', field: 'abroad', option: 'yes', page: 0, shape: 'check', x: 500, y: 150 },
+            { kind: 'text', field: 'country', page: 0, x0: 300, x1: 500, baseline: 200 },
+          ],
+        },
+      },
+    }
+    const permit = [file('permit', 'application/pdf', onePage)]
+    for (const form of [onPaper, chain]) {
+      const { fullName } = chainSample
+      const shown = await build(chainSample, permit, form)
+      const hidden = await build({ ...chainSample, employed: 'no' }, permit, form)
+      const neverAnswered = await build({ fullName, employed: 'no' }, [], form)
+      expect(shown.pages).toBe(2)
+      expect(hidden.pages).toBe(1)
+      expect(hidden.bytes).toEqual(neverAnswered.bytes)
+    }
   })
 
   it('goes on without a damaged file, and says which one', async () => {

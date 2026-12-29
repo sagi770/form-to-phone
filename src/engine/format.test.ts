@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { chain, chainSample } from '../forms/example/chain'
 import { example as form } from '../forms/example/definition'
 import { exampleSample as sample } from '../forms/example/sample'
 import { findField } from './conditions'
 import { displayValue, formatDate, formatFileSize, formatMoney, formatPhone, interpolate, outputFileName, todayIso } from './format'
+import type { Values } from './types'
 
 describe('formatting', () => {
   it('takes today from the device calendar, not from UTC', () => {
@@ -33,6 +35,20 @@ describe('formatting', () => {
   it('fills {field} placeholders and drops the ones with no answer', () => {
     expect(interpolate('הרשמה - {fullName} - {session}', form, sample)).toBe('הרשמה - דנה לדוגמה - ערב')
     expect(interpolate('{fullName}', form, {})).toBe('')
+  })
+
+  it('drops the old answer of a question that is hidden now, from the file name and from the mail', () => {
+    const { subject, body } = chain.delivery
+    const texts = (values: Values) => [outputFileName(chain, values), ...[subject, ...body].map(text => interpolate(text, chain, values))]
+    expect(texts(chainSample)).toEqual([
+      'פרטי עבודה - דנה לדוגמה - צרפת.pdf', 'פרטי עבודה: דנה לדוגמה צרפת', 'שלום,', 'מצורף הטופס של דנה לדוגמה.', 'צרפת',
+    ])
+    // The country hides because its own condition fails, and then because the question before it is hidden.
+    for (const question of ['abroad', 'employed']) {
+      expect(texts({ ...chainSample, [question]: 'no' })).toEqual([
+        'פרטי עבודה - דנה לדוגמה.pdf', 'פרטי עבודה: דנה לדוגמה', 'שלום,', 'מצורף הטופס של דנה לדוגמה.', '',
+      ])
+    }
   })
 
   it('makes a file name every system accepts', () => {
