@@ -43,7 +43,7 @@ export interface FillOptions {
 export async function fillStep(page: Page, form: FormDefinition, stepId: string, values: Values, { attach = true }: FillOptions = {}): Promise<void> {
   const step = form.steps.find(candidate => candidate.id === stepId)!
   await expect(page.getByRole('heading', { level: 1, name: step.title })).toBeVisible()
-  for (const field of visibleFields(step, values)) {
+  for (const field of visibleFields(step, form, values)) {
     if (field.kind === 'note') continue
     const value = values[field.id]
     const control = page.locator(`#field-${field.id}`)

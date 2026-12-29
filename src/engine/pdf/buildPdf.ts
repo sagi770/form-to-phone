@@ -128,7 +128,7 @@ async function drawImagePlacement(doc: PDFDocument, page: PDFPage, placement: Im
 async function fillTemplate(doc: PDFDocument, fonts: Fonts, input: BuildInput, overflow: string[]) {
   const { form, values, attachments } = input
   const pages = doc.getPages()
-  const shown = new Set(form.steps.flatMap(step => visibleFields(step, values)).map(field => field.id))
+  const shown = new Set(form.steps.flatMap(step => visibleFields(step, form, values)).map(field => field.id))
   for (const placement of form.output.template?.placements ?? []) {
     const page = pages[placement.page]
     const field = findField(form, placement.field)
@@ -187,7 +187,7 @@ async function writeSummary(doc: PDFDocument, fonts: Fonts, input: BuildInput) {
   writer.rule()
 
   for (const step of form.steps) {
-    const fields = visibleFields(step, values).filter(isAnswerField)
+    const fields = visibleFields(step, form, values).filter(isAnswerField)
     if (fields.length === 0) continue
     writer.room(60)
     writer.text(fonts.bold, step.title, 13.5, BLACK, 6)
@@ -216,7 +216,7 @@ async function writeSummary(doc: PDFDocument, fonts: Fonts, input: BuildInput) {
 async function appendAttachments(doc: PDFDocument, fonts: Fonts, input: BuildInput, skipped: BuildResult['skipped']) {
   const { form, values, attachments } = input
   for (const step of form.steps) {
-    for (const field of visibleFields(step, values)) {
+    for (const field of visibleFields(step, form, values)) {
       if (field.kind !== 'files') continue
       const files = attachmentsOf(field, attachments)
       for (const [index, file] of files.entries()) {

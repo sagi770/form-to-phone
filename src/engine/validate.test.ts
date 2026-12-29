@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { chain, chainSample } from '../forms/example/chain'
 import { example as form } from '../forms/example/definition'
 import { exampleSample as sample } from '../forms/example/sample'
-import type { Attachment, TextField } from './types'
+import type { Attachment, TextField, Values } from './types'
 import {
   fieldError, isValidEmail, isValidIsoDate, isValidIsraeliId, isValidMobile, isValidPhone, missingDocuments, parseMoney, problems, stepErrors,
 } from './validate'
@@ -110,6 +111,19 @@ describe('problems and reminders', () => {
     const ids = (topics: string[]) => problems(form, { ...sample, topics, otherTopic: '' }, []).map(problem => problem.field.id)
     expect(ids(['other'])).toEqual(['otherTopic'])
     expect(ids(['basics'])).toEqual([])
+  })
+
+  it('asks for nothing that follows from the old answer of a hidden question', () => {
+    const ids = (values: Values) => problems(chain, { ...chainSample, ...values }, []).map(problem => problem.field.id)
+    expect(ids({ country: '' })).toEqual(['country'])
+    expect(ids({ country: '', employed: 'no' })).toEqual([])
+
+    const tooLong = { ...chainSample, country: 'מדינה ששמה ארוך מכל מה שיש לו מקום' }
+    expect(stepErrors(chain.steps[1], chain, tooLong)).toEqual({ country: expect.any(String) })
+    expect(stepErrors(chain.steps[1], chain, { ...tooLong, employed: 'no' })).toEqual({})
+
+    expect(missingDocuments(chain, chainSample, []).map(({ field }) => field.id)).toEqual(['permit'])
+    expect(missingDocuments(chain, { ...chainSample, employed: 'no' }, [])).toEqual([])
   })
 
   it('counts a required box as missing until it is ticked', () => {
