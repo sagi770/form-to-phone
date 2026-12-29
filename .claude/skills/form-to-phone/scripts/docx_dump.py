@@ -10,6 +10,8 @@ wrapped, reordered and with hidden direction marks, so option labels must be cop
 Read the output together with a rendering of the document (render_doc.py): this gives the words,
 the picture gives the layout. A line starts with P (paragraph), or R<n> inside a TABLE (one row,
 cells separated by "||", paragraphs inside a cell by " / ").
+Text inside a content control is printed like any other text, and a drop-down list or combo box is followed by
+its options: "[options: a | b]". An option is shown by its display text, or by its value when it has none.
 """
 import html
 import re
@@ -29,9 +31,27 @@ W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 LIBRARIES = ('libreoffice', 'openoffice', 'python', 'docx4j', 'apache poi', 'phpword', 'google', 'pandoc', 'aspose')
 
 
+def options_of(control) -> str:
+    """The options of a drop-down list or combo box content control, as ' [options: a | b]', or ''."""
+    props = control.find(W + 'sdtPr')
+    if props is None:
+        return ''
+    items = []
+    for kind in ('dropDownList', 'comboBox'):
+        for listing in props.findall(W + kind):
+            for item in listing.findall(W + 'listItem'):
+                label = item.get(W + 'displayText')
+                if label is None:
+                    label = item.get(W + 'value') or ''
+                items.append(label)
+    return ' [options: %s]' % ' | '.join(items) if items else ''
+
+
 def text_of(node) -> str:
+    # In document order, so the options of a content control follow the text inside it.
     out = []
-    for element in node.iter():
+
+    def visit(element) -> None:
         if element.tag == W + 't':
             out.append(element.text or '')
         elif element.tag == W + 'tab':
@@ -39,11 +59,65 @@ def text_of(node) -> str:
         elif element.tag in (W + 'br', W + 'cr'):
             out.append('\n')
         elif element.tag == W + 'noBreakHyphen':
-            out.append('‑')
+            out.append('\u2011')
         elif element.tag == W + 'sym':
             # A symbol font character (a check box, an arrow): shown by its code.
             out.append('[symbol %s %s]' % (element.get(W + 'font') or '', element.get(W + 'char') or ''))
+        elif element.tag == W + 'sdt':
+            content = element.find(W + 'sdtContent')
+            if content is not None:
+                for child in content:
+                    visit(child)
+            out.append(options_of(element))
+            return
+        for child in element:
+            visit(child)
+
+    visit(node)
     return ''.join(out)
+
+
+def unwrap(container, tag) -> list:
+    """Children with this tag, looking inside content controls (also nested ones), in order."""
+    found = []
+    for child in container:
+        if child.tag == tag:
+            found.append(child)
+        elif child.tag == W + 'sdt':
+            content = child.find(W + 'sdtContent')
+            if content is not None:
+                found.extend(unwrap(content, tag))
+    return found
+
+
+def paragraphs_of(cell) -> list:
+    """(text, options of controls around it) for each paragraph of a cell, looking inside content controls."""
+    found = []
+    for child in cell:
+        if child.tag == W + 'p':
+            found.append((text_of(child), ''))
+        elif child.tag == W + 'sdt':
+            content = child.find(W + 'sdtContent')
+            if content is not None:
+                around = options_of(child)
+                for text, inner in paragraphs_of(content):
+                    found.append((text, inner + around))
+    return found
+
+
+def cells_of(row) -> list:
+    """(cell, options of controls around it) for each cell of a row, looking inside content controls."""
+    found = []
+    for child in row:
+        if child.tag == W + 'tc':
+            found.append((child, ''))
+        elif child.tag == W + 'sdt':
+            content = child.find(W + 'sdtContent')
+            if content is not None:
+                around = options_of(child)
+                for cell, inner in cells_of(content):
+                    found.append((cell, inner + around))
+    return found
 
 
 def describe(paragraph) -> str:
@@ -59,23 +133,25 @@ def describe(paragraph) -> str:
     return ' [%s]' % ', '.join(note for note in notes if note) if notes else ''
 
 
-def walk(container, depth: int = 0) -> None:
+def walk(container, depth: int = 0, around: str = '') -> None:
     indent = '  ' * depth
     for child in container:
         if child.tag == W + 'p':
             text = text_of(child)
             if text.strip():
-                print('%sP%s | %s' % (indent, describe(child), text))
+                print('%sP%s | %s' % (indent, describe(child), text + around))
         elif child.tag == W + 'tbl':
             print('%sTABLE' % indent)
-            for number, row in enumerate(child.findall(W + 'tr'), 1):
+            for number, row in enumerate(unwrap(child, W + 'tr'), 1):
                 cells = []
-                for cell in row.findall(W + 'tc'):
+                nested_tables = []
+                for cell, cell_options in cells_of(row):
                     span = cell.find(f'{W}tcPr/{W}gridSpan')
-                    parts = [text_of(p) for p in cell.findall(W + 'p') if text_of(p).strip()]
-                    text = ' / '.join(parts)
+                    parts = [text + opts for text, opts in paragraphs_of(cell) if text.strip()]
+                    text = ' / '.join(parts) + cell_options
                     cells.append(text + (' (spans %s)' % span.get(W + 'val') if span is not None else ''))
-                    for nested in cell.findall(W + 'tbl'):
+                    nested_tables.extend(unwrap(cell, W + 'tbl'))
+                for nested in nested_tables:
                         print('%s  (a table inside row %d)' % (indent, number))
                         walk([nested], depth + 2)
                 print('%s  R%d | %s' % (indent, number, '  ||  '.join(cells)))
@@ -83,7 +159,8 @@ def walk(container, depth: int = 0) -> None:
             # A content control (a form field, a drop-down): its content is inside.
             content = child.find(W + 'sdtContent')
             if content is not None:
-                walk(content, depth)
+                # A control around a paragraph: its options follow that paragraph's text.
+                walk(content, depth, around + options_of(child))
 
 
 def properties(package, names) -> None:
